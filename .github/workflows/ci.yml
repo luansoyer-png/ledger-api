@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore Ledger.sln
+
+      - name: Build solution
+        run: dotnet build Ledger.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test tests/Ledger.UnitTests/Ledger.UnitTests.csproj --configuration Release --no-build --verbosity normal
+
+      - name: Run integration tests
+        run: dotnet test tests/Ledger.IntegrationTests/Ledger.IntegrationTests.csproj --configuration Release --no-build --verbosity normal
